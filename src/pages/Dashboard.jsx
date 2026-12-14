@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { CalendarDays, PiggyBank, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import StatCard from "../components/StatCard";
@@ -14,10 +14,11 @@ export default function Dashboard() {
   const [showForm, setShowForm] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState("all");
   const [incomeInput, setIncomeInput] = useState(manualIncome || "");
+  const [incomeError, setIncomeError] = useState("");
 
   const year = new Date().getFullYear();
 
-  const chartData = useMemo(() => monthlyData(transactions, year, manualIncome), [transactions, year]);
+  const chartData = useMemo(() => monthlyData(transactions, year, manualIncome), [transactions, year, manualIncome]);
 
   const visible = useMemo(() => {
     let list = transactions.filter(t => new Date(t.date).getFullYear() === year);
@@ -27,21 +28,34 @@ export default function Dashboard() {
     return list.sort((a, b) => b.date.localeCompare(a.date));
   }, [transactions, selectedMonth, year]);
 
-  const visibleSummary = calculateSummary(visible, selectedMonth === "all" ? manualIncome : 0);
+  const visibleSummary = useMemo(
+    () => calculateSummary(visible, selectedMonth === "all" ? manualIncome : 0),
+    [visible, selectedMonth, manualIncome]
+  );
   const expenseTotal = visibleSummary.expense;
   const totalIncome = visibleSummary.income;
   const saving = visibleSummary.saving;
 
-  const saveIncome = e => {
+  const recentTransactions = useMemo(() => visible.slice(0, 8), [visible]);
+  const activeMonths = useMemo(() => chartData.filter(m => m.income || m.expense), [chartData]);
+
+  const openForm = useCallback(() => setShowForm(true), []);
+  const closeForm = useCallback(() => setShowForm(false), []);
+
+  const saveIncome = useCallback(e => {
     e.preventDefault();
     const value = Number(incomeInput);
-    if (value < 0 || Number.isNaN(value)) return;
+    if (incomeInput === "" || value < 0 || Number.isNaN(value)) {
+      setIncomeError("Please enter a valid non-negative income amount.");
+      return;
+    }
+    setIncomeError("");
     setManualIncome(value);
-  };
+  }, [incomeInput, setManualIncome]);
 
   return (
     <>
-      <PageHeader title="Dashboard" onAdd={() => setShowForm(true)} />
+      <PageHeader title="Dashboard" onAdd={openForm} />
 
       <div className="income-control panel">
         <div className="income-control-copy">
@@ -51,24 +65,26 @@ export default function Dashboard() {
             <p>Enter your starting income manually. Every Credit/Income transaction is added to it, and every Debit/Expense transaction is subtracted.</p>
           </div>
         </div>
-        <form className="income-form" onSubmit={saveIncome}>
+        <form className="income-form" onSubmit={saveIncome} noValidate>
           <span>₹</span>
           <input
             type="number"
             min="0"
             value={incomeInput}
-            onChange={e => setIncomeInput(e.target.value)}
+            onChange={e => { setIncomeError(""); setIncomeInput(e.target.value); }}
             placeholder="e.g. 30000"
+            aria-label="Total income"
           />
           <button type="submit" className="submit-btn income-btn">Save Income</button>
         </form>
       </div>
+      {incomeError && <p className="form-error" role="alert" style={{ color: "#dc2626", fontSize: "13px", margin: "4px 0 12px" }}>{incomeError}</p>}
 
       <div className="page-filter">
         <span>Current year</span>
-        <select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)}>
+        <select aria-label="Filter by month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)}>
           <option value="all">All months</option>
-          {chartData.filter(m => m.income || m.expense).map(m => (
+          {activeMonths.map(m => (
             <option key={m.key} value={m.key}>
               {new Date(`${m.key}-01`).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
             </option>
@@ -105,7 +121,7 @@ export default function Dashboard() {
           subtitle={`${visible.length} records • Add expenses to update your balance`}
         />
         {visible.length > 0 ? (
-          <TransactionList transactions={visible.slice(0, 8)} onDelete={deleteTransaction} />
+          <TransactionList transactions={recentTransactions} onDelete={deleteTransaction} />
         ) : (
           <div className="empty-state">
             <h3>No transactions yet</h3>
@@ -116,8 +132,9 @@ export default function Dashboard() {
 
       {showForm && (
         <TransactionForm
-          onClose={() => setShowForm(false)}
+          onClose={closeForm}
           onAdd={addTransaction}
+          source="Dashboard"
         />
       )}
     </>

@@ -2,22 +2,19 @@ import React from "react";
 import PageHeader from "../components/PageHeader";
 import PanelHeader from "../components/PanelHeader";
 import { useFinance } from "../context/FinanceContext";
-import { formatMoney } from "../utils/finance";
+import { formatMoney, isExpenseTransaction } from "../utils/finance";
 
 export default function Categories() {
   const { transactions } = useFinance();
   const categories = {};
 
-  transactions.filter(t => t.type === "expense").forEach(t => {
+  transactions.filter(isExpenseTransaction).forEach(t => {
     categories[t.category] = (categories[t.category] || 0) + Number(t.amount);
   });
 
-  let data = Object.entries(categories)
+  const data = Object.entries(categories)
     .map(([name, value]) => ({ name, value }))
     .sort((a, b) => b.value - a.value);
-
-    data = []
-
 
   const max = data[0]?.value || 1;
 

@@ -1,5 +1,6 @@
-import React from "react";
-export default function PanelHeader({ title, subtitle }) {
+import React, { memo } from "react";
+
+const PanelHeader = memo(function PanelHeader({ title, subtitle }) {
   return (
     <div className="panel-head">
       <div>
@@ -8,4 +9,6 @@ export default function PanelHeader({ title, subtitle }) {
       </div>
     </div>
   );
-}
+});
+
+export default PanelHeader;
