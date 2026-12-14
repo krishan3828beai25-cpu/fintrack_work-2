@@ -1,5 +1,6 @@
-import React from "react";
-export default function StatCard({ title, value, icon, tone }) {
+import React, { memo } from "react";
+
+const StatCard = memo(function StatCard({ title, value, icon, tone }) {
   return (
     <div className={`stat ${tone}`}>
       <div className="stat-icon">{icon}</div>
@@ -9,4 +10,6 @@ export default function StatCard({ title, value, icon, tone }) {
       </div>
     </div>
   );
-}
+});
+
+export default StatCard;

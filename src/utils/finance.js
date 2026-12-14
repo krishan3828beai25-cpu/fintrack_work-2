@@ -1,3 +1,23 @@
+export const INCOME_CATEGORIES = [
+  "Salary",
+  "Pocket Money",
+  "Freelancing Income",
+  "Business Income",
+  "Other Income",
+];
+
+export const EXPENSE_CATEGORIES = [
+  "Food",
+  "Shopping",
+  "Transport",
+  "Entertainment",
+  "Bills",
+  "Subscription",
+  "Education",
+  "Health",
+  "Other Expenses",
+];
+
 export function formatMoney(value) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -7,16 +27,41 @@ export function formatMoney(value) {
 }
 
 export function monthKey(date) {
-  return date.slice(0, 7);
+  return String(date || "").slice(0, 7);
 }
 
 // Treat income/credit as money coming in and expense/debit as money going out.
 export function isIncomeTransaction(transaction) {
-  return ["income", "credit"].includes(String(transaction.type || "").toLowerCase());
+  return ["income", "credit"].includes(String(transaction?.type || "").toLowerCase());
 }
 
 export function isExpenseTransaction(transaction) {
-  return ["expense", "debit"].includes(String(transaction.type || "").toLowerCase());
+  return ["expense", "debit"].includes(String(transaction?.type || "").toLowerCase());
+}
+
+export function isReimbursementTransaction(transaction) {
+  return ["reimbursement", "settlement"].includes(String(transaction?.type || "").toLowerCase());
+}
+
+export function normalizeTransaction(raw, index = 0) {
+  const isIncome = isIncomeTransaction(raw);
+  const isReimbursement = isReimbursementTransaction(raw);
+  const noteText = raw?.description ?? raw?.note ?? "";
+  const canonicalType = isIncome ? "income" : isReimbursement ? "reimbursement" : "expense";
+  return {
+    ...raw,
+    id: raw?.id ?? `${Date.now()}-${index}`,
+    title: String(raw?.title || raw?.description || "Untitled").trim(),
+    amount: Number(raw?.amount || 0),
+    type: canonicalType,
+    category: raw?.category || (isIncome ? "Other Income" : isReimbursement ? "Reimbursement" : "Other Expenses"),
+    date: raw?.date || new Date().toISOString().slice(0, 10),
+    source: raw?.source || "Add Transaction",
+    paymentMethod: raw?.paymentMethod || "",
+    description: noteText,
+    note: noteText,
+    createdAt: raw?.createdAt || new Date().toISOString(),
+  };
 }
 
 export function calculateSummary(transactions, baseIncome = 0) {

@@ -5,7 +5,7 @@ import StatCard from "../components/StatCard";
 import PanelHeader from "../components/PanelHeader";
 import { SavingLossChart } from "../components/Charts";
 import { useFinance } from "../context/FinanceContext";
-import { calculateSummary, monthlyData, formatMoney } from "../utils/finance";
+import { calculateSummary, monthlyData, formatMoney, isExpenseTransaction } from "../utils/finance";
 
 function CalendarExpenseView({ transactions, selectedMonth, setSelectedMonth }) { // component recieving the props seprate component for displaying expense calender
   const [calendarYear, calendarMonth] = selectedMonth.split("-").map(Number);//here map is to convert string into numbers
@@ -16,7 +16,7 @@ function CalendarExpenseView({ transactions, selectedMonth, setSelectedMonth }) 
   const expenseByDay = useMemo(() => {
     const map = {};
     transactions
-      .filter(t => t.type === "expense" && t.date.startsWith(selectedMonth)) // filter the array and finding the expense type 
+      .filter(t => isExpenseTransaction(t) && t.date.startsWith(selectedMonth)) // filter the array and finding the expense type 
       .forEach(t => {
         const day = Number(t.date.slice(8, 10));
         if (!map[day]) map[day] = [];

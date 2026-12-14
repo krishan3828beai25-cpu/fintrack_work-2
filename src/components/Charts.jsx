@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -18,7 +18,7 @@ import { formatMoney } from "../utils/finance";
 
 const colors = ["#2563eb", "#16a34a", "#f97316", "#7c3aed", "#dc2626", "#0891b2", "#e11d48", "#ca8a04"];
 
-export function IncomeExpenseChart({ data }) {
+export const IncomeExpenseChart = memo(function IncomeExpenseChart({ data }) {
   return (
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data}>
@@ -32,9 +32,9 @@ export function IncomeExpenseChart({ data }) {
       </BarChart>
     </ResponsiveContainer>
   );
-}
+});
 
-export function SavingLossChart({ data }) {
+export const SavingLossChart = memo(function SavingLossChart({ data }) {
   return (
     <ResponsiveContainer width="100%" height={300}>
       <LineChart data={data}>
@@ -46,10 +46,10 @@ export function SavingLossChart({ data }) {
       </LineChart>
     </ResponsiveContainer>
   );
-}
+});
 
 // Pie chart for the complete transaction split: Income vs Expense.
-export function TransactionTypePieChart({ data }) {
+export const TransactionTypePieChart = memo(function TransactionTypePieChart({ data }) {
   if (!data.length) return <div className="empty">No transaction data.</div>;
 
   return (
@@ -73,23 +73,18 @@ export function TransactionTypePieChart({ data }) {
       </PieChart>
     </ResponsiveContainer>
   );
-}
+});
 
 // Despite the historic component name, this chart can display any transaction categories.
-export function ExpenseCategoryChart({ data }) {
+export const ExpenseCategoryChart = memo(function ExpenseCategoryChart({ data }) {
   if (!data.length) return <div className="empty">No transaction data.</div>;
 
   return (
     <ResponsiveContainer width="100%" height={300}>
       <PieChart>
-        <Pie data={data} dataKey="value" nameKey="name" outerRadius={95} label>
-          {data.map((item, i) => (
-            <Cell key={item.name} fill={colors[i % colors.length]} />
-          ))}
-        </Pie>
         <Tooltip formatter={v => formatMoney(v)} />
         <Legend />
       </PieChart>
     </ResponsiveContainer>
   );
-}
+});

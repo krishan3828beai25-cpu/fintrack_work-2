@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Wallet, LayoutDashboard, CalendarDays, TrendingUp , FileText, Tags, Settings, Sparkles, CreditCard, Target } from "lucide-react";
+import { Wallet, LayoutDashboard, CalendarDays, TrendingUp, FileText, Tags, Settings, Sparkles, CreditCard, Target, HeartPulse, Users, Flame, Smile } from "lucide-react";
 import React from "react";
 const links = [
   ["/dashboard", "Dashboard", LayoutDashboard],
@@ -8,6 +8,10 @@ const links = [
   ["/money-planner", "Money Planner", Sparkles],
   ["/subscriptions", "Bills & Subscriptions", CreditCard],
   ["/financial-goals", "Financial Goals", Target],
+  ["/finance-health", "Finance Health", HeartPulse],
+  ["/split-expenses", "Split Expenses", Users],
+  ["/no-spend-challenge", "No Spend Challenge", Flame],
+  ["/mood-tracker", "Mood Tracker", Smile],
   ["/reports", "Reports", FileText],
   ["/categories", "Categories", Tags],
   ["/settings", "Settings", Settings]
